@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد العناوين والسكريبتات الوثائقية</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f1220;color:#f2f2f2;margin:0;padding:20px}
+.card{max-width:760px;margin:auto;background:#1a1e33;border-radius:16px;padding:24px}
+h1{font-size:24px;margin:0 0 8px} p{color:#b9bdd6}
+label{display:block;margin:14px 0 6px;font-weight:600}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333a5e;background:#12162a;color:#fff;font-size:16px}
+button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:#f5b301;color:#111;font-size:17px;font-weight:700;cursor:pointer}
+.out{white-space:pre-wrap;background:#12162a;border:1px solid #333a5e;border-radius:12px;padding:16px;margin-top:18px;line-height:1.9;display:none}
+.copy{background:#2e9e5b;color:#fff;display:none}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎬 مولّد العناوين والسكريبتات الوثائقية</h1>
+<p>اكتب موضوع الفيديو، وهنطلع لك عناوين وهيكل سكريبت وهوك و3 أفكار Shorts. راجع الحقائق من مصادرها قبل النشر دايماً.</p>
+<label>موضوع الفيديو</label>
+<input id="topic" placeholder="مثال: مدينة أخيتاتون اللي اتسابت فاضية">
+<label>نوع القصة</label>
+<select id="kind">
+<option value="مكان اختفى">مكان اختفى أو اتهجر</option>
+<option value="شركة وقعت">شركة أو مشروع وقع</option>
+<option value="حضارة انتهت">حضارة أو إمبراطورية انتهت</option>
+<option value="سر مدينة">سر مدينة أو مبنى</option>
+<option value="شخصية غامضة">شخصية تاريخية غامضة</option>
+</select>
+<label>اللهجة</label>
+<select id="dialect">
+<option>مصري مبسط</option><option>عربي فصيح مبسط</option><option>خليجي مبسط</option><option>شامي مبسط</option>
+</select>
+<label>مدة الفيديو</label>
+<select id="mins"><option>8</option><option selected>10</option><option>12</option></select>
+<button onclick="gen()">ولّد الباك</button>
+<div class="out" id="out"></div>
+<button class="copy" id="copyBtn" onclick="copyOut()">انسخ النتيجة</button>
+</div>
+<script>
+function gen(){
+ const t=document.getElementById('topic').value.trim()||'الموضوع';
+ const k=document.getElementById('kind').value;
+ const d=document.getElementById('dialect').value;
+ const m=+document.getElementById('mins').value;
+ const titles=[
+  `${t}.. إيه اللي حصل بجد؟`,
+  `القصة الكاملة ورا ${t}`,
+  `${t} | الحكاية اللي محدش بيحكيها`,
+  `إزاي انتهت حكاية ${t}؟`,
+  `${t}.. من القمة للاختفاء`];
+ const hook=`في أول 30 ثانية: ابدأ بسؤال صادم عن ${t}، وورّي أقوى صورة أو خريطة، وقول وعد واضح: «في الفيديو ده هنعرف إيه اللي حصل بالظبط، بالمصادر».`;
+ const parts=[
+  ['الهوك والوعد',1],['البداية: كان شكله إيه في عزّه؟',2],['نقطة التحول: إيه اللي اتغير؟',3],
+  ['الانهيار أو الاختفاء خطوة بخطوة',2],['إيه اللي فاضل منه النهاردة؟',1],['الخلاصة وسؤال للجمهور',1]];
+ let minsLeft=m; const script=parts.map((p,i)=>{
+   const len=i===parts.length-1?minsLeft:Math.max(1,Math.round(m*p[1]/10)); minsLeft-=len;
+   return `${i+1}. ${p[0]} (حوالي ${len} دقيقة)`;
+ }).join('\n');
+ const shorts=[
+  `Short 1: أقوى لحظة في قصة ${t} في 40 ثانية، ونهاية بسؤال.`,
+  `Short 2: معلومة واحدة غريبة عن ${t} محدش يعرفها، مع مصدرها.`,
+  `Short 3: قبل وبعد: ${t} زمان ودلوقتي في صورتين.`];
+ const text=`العناوين المقترحة:\n${titles.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nالهوك:\n${hook}\n\nهيكل السكريبت (${m} دقائق، لهجة: ${d}، نوع: ${k}):\n${script}\n\nأفكار Shorts:\n${shorts.join('\n')}\n\nسؤال أول تعليق: لو كنت مكانهم وقتها، كنت هتعمل إيه؟\n\nتنبيه: راجع كل حقيقة ورقم من مصدره الأصلي قبل النشر، واستخدم صور مسموح باستخدامها فقط.`;
+ const out=document.getElementById('out'); out.textContent=text; out.style.display='block';
+ document.getElementById('copyBtn').style.display='block';
+ localStorage.setItem('docu-topic',t);
+}
+function copyOut(){navigator.clipboard.writeText(document.getElementById('out').textContent);}
+const saved=localStorage.getItem('docu-topic'); if(saved)document.getElementById('topic').value=saved;
+</script>
+</body>
+</html>
